@@ -15,4 +15,13 @@ public class Distribuciones {
             return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
         }
     }
+
+    public static double exponencial(double media) {
+        double u = random.nextDouble();
+        return -media * Math.log(1 - u);
+    }
+
+    public static int uniformeDiscreta(int min, int max) {
+        return min + random.nextInt(max - min + 1);
+    }
 }
