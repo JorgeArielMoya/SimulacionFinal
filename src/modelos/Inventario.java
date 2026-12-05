@@ -1,3 +1,5 @@
+package modelos;
+
 public class Inventario {
     public static int cantidad = 200; 
 

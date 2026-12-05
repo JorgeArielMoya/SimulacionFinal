@@ -1,3 +1,5 @@
+package modelos;
+
 public class Camion {
     private boolean estaDisponible;
 
