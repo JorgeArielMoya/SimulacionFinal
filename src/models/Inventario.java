@@ -1,4 +1,4 @@
-package modelos;
+package models;
 
 public class Inventario {
     public static int cantidad = 200; 
