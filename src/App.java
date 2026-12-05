@@ -1,5 +1,7 @@
 public class App {
     public static void main(String[] args) throws Exception {
-        System.out.println("Hello, World!");
+        final int CANT_CAMION = 6; 
+        final int MINS_JORNADA = 960; 
+        final int DIAS_SIM = 30; 
     }
 }
