@@ -31,4 +31,9 @@ public class Distribuciones {
     {
         return min + random.nextInt(max - min + 1);
     }
+
+    public static double normal(double media, double desviacion) 
+    {
+        return media + desviacion * random.nextGaussian();
+    }
 }
