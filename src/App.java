@@ -12,14 +12,19 @@ public class App {
 
         Inventario inventario = new Inventario();
 
+        // Prueba rápida: generación de pedidos + política de inventario
         double tiempo = 0;
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 30; i++) {
             tiempo += Distribuciones.exponencial(MEDIA_LLEGADA);
-            Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25));
 
+            inventario.recibirOrden(tiempo);
+
+            Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25));
             if (!inventario.surtir(lote.getCantidad())) {
                 lote.setEnBackorder(true);
             }
+
+            inventario.reordenar(tiempo);
 
             System.out.println("Min " + Math.round(tiempo) + ": lote de " + lote.getCantidad()
                     + " | inventario: " + Inventario.cantidad
