@@ -5,23 +5,30 @@ import java.util.Random;
 public class Distribuciones {
     private static final Random random = new Random();
 
-    public static double triangular(double min, double moda, double max) {
+    public static double triangular(double min, double moda, double max) 
+    {
         double u = random.nextDouble();
         double puntoCorte = (moda - min) / (max - min);
 
-        if (u < puntoCorte) {
+        if (u < puntoCorte) 
+        {
             return min + Math.sqrt(u * (max - min) * (moda - min));
-        } else {
+        } 
+
+        else 
+        {
             return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
         }
     }
 
-    public static double exponencial(double media) {
+    public static double exponencial(double media) 
+    {
         double u = random.nextDouble();
         return -media * Math.log(1 - u);
     }
 
-    public static int uniformeDiscreta(int min, int max) {
+    public static int uniformeDiscreta(int min, int max) 
+    {
         return min + random.nextInt(max - min + 1);
     }
 }
