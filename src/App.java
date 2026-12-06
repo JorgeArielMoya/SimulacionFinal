@@ -17,24 +17,47 @@ public class App {
     static final int CANT_MUELLES = 2;
     static final double MEDIA_LLEGADA = 25;
 
+    static final int CANT_REPLICAS = 25;
+    static final long SEMILLA_BASE = 12345; // la réplica r usa SEMILLA_BASE + r
+
     static final boolean MODO_TRAZA = true;
     static final int MAX_TRAZA = 50;
 
-    static FEL fel = new FEL();
-    static double reloj = 0;
-    static Camion[] camiones = new Camion[CANT_CAMION];
-    static Inventario inventario = new Inventario();
-    static Taller taller = new Taller();
-    static Queue<Pedidos> colaCarga = new LinkedList<>();  // lotes surtidos esperando camión
-    static Queue<Pedidos> backorders = new LinkedList<>(); // lotes esperando inventario
-    static int muellesLibres = CANT_MUELLES;
+    static FEL fel;
+    static double reloj;
+    static Camion[] camiones;
+    static Inventario inventario;
+    static Taller taller;
+    static Queue<Pedidos> colaCarga;  // lotes surtidos esperando camión
+    static Queue<Pedidos> backorders; // lotes esperando inventario
+    static int muellesLibres;
 
-    static int contadorEventos = 0;
-    static boolean trazando = false;
+    static int contadorEventos;
+    static int lotesLlegados;
+    static boolean trazando;
 
     public static void main(String[] args) throws Exception {
+        for (int r = 1; r <= CANT_REPLICAS; r++) {
+            ejecutarReplica(r, SEMILLA_BASE + r);
+        }
+    }
+
+    static void ejecutarReplica(int numero, long semilla) {
         final double TIEMPO_TOTAL = (double) DIAS_SIM * MINS_JORNADA;
 
+        // Todo empieza de cero en cada réplica
+        Distribuciones.setSemilla(semilla);
+        fel = new FEL();
+        reloj = 0;
+        inventario = new Inventario();
+        taller = new Taller();
+        colaCarga = new LinkedList<>();
+        backorders = new LinkedList<>();
+        muellesLibres = CANT_MUELLES;
+        contadorEventos = 0;
+        lotesLlegados = 0;
+
+        camiones = new Camion[CANT_CAMION];
         for (int i = 0; i < CANT_CAMION; i++) {
             camiones[i] = new Camion(i + 1);
         }
@@ -48,7 +71,8 @@ public class App {
             }
             reloj = evento.getTiempo();
             contadorEventos++;
-            trazando = MODO_TRAZA && contadorEventos <= MAX_TRAZA;
+            // La traza solo se imprime en la réplica 1
+            trazando = MODO_TRAZA && numero == 1 && contadorEventos <= MAX_TRAZA;
 
             Camion camion = evento.getCamion();
             traza("#" + contadorEventos + " | Min " + Math.round(reloj) + " | " + evento.getTipo()
@@ -72,18 +96,25 @@ public class App {
                     break;
             }
         }
+
+        // Resumen mínimo por réplica (TEMPORAL, se puede borrar)
+        System.out.println("Replica " + numero + " | semilla " + semilla
+                + " | eventos: " + contadorEventos
+                + " | lotes: " + lotesLlegados
+                + " | inventario final: " + inventario.getCantidad());
     }
 
     static void llegadaPedido() {
+        lotesLlegados++;
         Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25));
 
         if (inventario.surtir(lote.getCantidad())) {
             colaCarga.add(lote);
-            traza("    Lote de " + lote.getCantidad() + " u. surtido | inventario: " + Inventario.cantidad);
+            traza("    Lote de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
         } else {
             lote.setEnBackorder(true);
             backorders.add(lote);
-            traza("    Lote de " + lote.getCantidad() + " u. en BACKORDER | inventario: " + Inventario.cantidad);
+            traza("    Lote de " + lote.getCantidad() + " u. en BACKORDER | inventario: " + inventario.getCantidad());
         }
 
         revisarReorden();
@@ -93,14 +124,14 @@ public class App {
 
     static void llegadaOrden() {
         inventario.recibirOrden();
-        traza("    Llego la orden de compra | inventario: " + Inventario.cantidad);
+        traza("    Llego la orden de compra | inventario: " + inventario.getCantidad());
 
         // Los backorders se surten en orden de llegada
         while (!backorders.isEmpty() && inventario.surtir(backorders.peek().getCantidad())) {
             Pedidos lote = backorders.poll();
             lote.setEnBackorder(false);
             colaCarga.add(lote);
-            traza("    Backorder de " + lote.getCantidad() + " u. surtido | inventario: " + Inventario.cantidad);
+            traza("    Backorder de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
         }
 
         revisarReorden();
