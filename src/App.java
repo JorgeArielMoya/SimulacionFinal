@@ -1,6 +1,4 @@
-import models.Distribuciones;
-import models.Inventario;
-import models.Pedidos;
+import models.Camion;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -10,25 +8,18 @@ public class App {
         final int CANT_MUELLES = 2;
         final double MEDIA_LLEGADA = 25;
 
-        Inventario inventario = new Inventario();
-
-        // Prueba rápida: generación de pedidos + política de inventario
+        // Prueba rápida: un camión sale a ruta 5 veces seguidas
+        Camion camion = new Camion();
         double tiempo = 0;
-        for (int i = 0; i < 30; i++) {
-            tiempo += Distribuciones.exponencial(MEDIA_LLEGADA);
+        for (int i = 1; i <= 5; i++) {
+            camion.salirARuta(tiempo);
+            double viaje = camion.getTiempoRegreso() - tiempo;
+            tiempo = camion.getTiempoRegreso();
+            camion.regresar(tiempo);
 
-            inventario.recibirOrden(tiempo);
-
-            Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25));
-            if (!inventario.surtir(lote.getCantidad())) {
-                lote.setEnBackorder(true);
-            }
-
-            inventario.reordenar(tiempo);
-
-            System.out.println("Min " + Math.round(tiempo) + ": lote de " + lote.getCantidad()
-                    + " | inventario: " + Inventario.cantidad
-                    + (lote.isEnBackorder() ? " | BACKORDER" : ""));
+            System.out.println("Viaje " + i + ": " + Math.round(viaje) + " min"
+                    + " | regresa en el min " + Math.round(tiempo)
+                    + " | disponible: " + camion.isEstaDisponible());
         }
     }
 }
