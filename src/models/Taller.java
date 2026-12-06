@@ -7,47 +7,32 @@ public class Taller
 {
     private static final double REPARACION_MEDIA = 60;
 
-    private Camion camionEnReparacion;
-    private double tiempoFinReparacion;
+    private boolean ocupado = false;
     private Queue<Camion> colaEspera = new LinkedList<>();
 
-    public void recibir(Camion camion, double tiempoActual) 
+    public boolean estaLibre() 
     {
-        if (camionEnReparacion == null) 
-        {
-            iniciarReparacion(camion, tiempoActual);
-        } 
-        
-        else 
-        {
-            colaEspera.add(camion);
-        }
+        return !ocupado;
     }
 
-    private void iniciarReparacion(Camion camion, double tiempoActual) 
+    public double iniciarReparacion() 
     {
-        camionEnReparacion = camion;
-        tiempoFinReparacion = tiempoActual + Distribuciones.exponencial(REPARACION_MEDIA);
+        ocupado = true;
+        return Distribuciones.exponencial(REPARACION_MEDIA);
     }
 
-    public Camion actualizar(double tiempoActual) 
+    public void esperar(Camion camion) 
     {
-        if (camionEnReparacion != null && tiempoActual >= tiempoFinReparacion) 
-        {
-            Camion reparado = camionEnReparacion;
-            reparado.setEstaDisponible(true);
-            camionEnReparacion = null;
-
-            if (!colaEspera.isEmpty()) 
-            {
-                iniciarReparacion(colaEspera.poll(), tiempoActual);
-            }
-            return reparado;
-        }
-        return null;
+        colaEspera.add(camion);
     }
 
-    public int getCamionesEnEspera()
+    public Camion terminarReparacion() 
+    {
+        ocupado = false;
+        return colaEspera.poll();
+    }
+
+    public int getCamionesEnEspera() 
     {
         return colaEspera.size();
     }
