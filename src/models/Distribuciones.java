@@ -11,9 +11,13 @@ public class Distribuciones
         double u = random.nextDouble();
         double puntoCorte = (moda - min) / (max - min);
 
-        if (u < puntoCorte) {
+        if (u < puntoCorte) 
+        {
             return min + Math.sqrt(u * (max - min) * (moda - min));
-        } else {
+        }
+
+        else 
+        {
             return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
         }
     }
@@ -34,11 +38,17 @@ public class Distribuciones
         return media + desviacion * random.nextGaussian();
     }
 
-    public static double normalTruncada(double media, double desviacion, double minimo) {
+    public static double normalTruncada(double media, double desviacion, double minimo) 
+    {
         double valor = normal(media, desviacion);
         while (valor < minimo) {
             valor = normal(media, desviacion);
         }
         return valor;
+    }
+
+    public static boolean ocurre(double probabilidad) 
+    {
+        return random.nextDouble() < probabilidad;
     }
 }
