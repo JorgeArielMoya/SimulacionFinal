@@ -4,6 +4,7 @@ public enum TipoEvento {
     LLEGADA_PEDIDO,
     FIN_CARGA,
     REGRESO_CAMION,
+    FIN_REVISION,
     FIN_REPARACION,
     LLEGADA_ORDEN
 }
