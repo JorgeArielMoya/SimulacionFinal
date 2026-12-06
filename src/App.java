@@ -109,8 +109,8 @@ public class App
         while (!fel.estaVacia()) 
         {
             Evento evento = fel.siguiente();
-
             acumularEstadisticas(Math.min(evento.getTiempo(), TIEMPO_TOTAL));
+            
             if (evento.getTiempo() > TIEMPO_TOTAL) 
             {
                 break;
