@@ -41,7 +41,8 @@ public class Distribuciones
     public static double normalTruncada(double media, double desviacion, double minimo) 
     {
         double valor = normal(media, desviacion);
-        while (valor < minimo) {
+        while (valor < minimo) 
+        {
             valor = normal(media, desviacion);
         }
         return valor;
