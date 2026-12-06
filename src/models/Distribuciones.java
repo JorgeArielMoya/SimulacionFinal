@@ -4,7 +4,12 @@ import java.util.Random;
 
 public class Distribuciones 
 {
-    private static final Random random = new Random();
+    private static Random random = new Random();
+
+    public static void setSemilla(long semilla) 
+    {
+        random = new Random(semilla);
+    }
 
     public static double triangular(double min, double moda, double max) 
     {
@@ -14,7 +19,7 @@ public class Distribuciones
         if (u < puntoCorte) 
         {
             return min + Math.sqrt(u * (max - min) * (moda - min));
-        }
+        } 
 
         else 
         {
