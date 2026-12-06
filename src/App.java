@@ -3,6 +3,7 @@ import java.util.Queue;
 import models.Camion;
 import models.Distribuciones;
 import models.EstadoCamion;
+import models.Estadisticas;
 import models.Evento;
 import models.FEL;
 import models.Inventario;
@@ -33,13 +34,31 @@ public class App {
     static int muellesLibres;
 
     static int contadorEventos;
-    static int lotesLlegados;
     static boolean trazando;
+
+    // Acumuladores de una réplica
+    static int lotesLlegados;
+    static int lotesBackorder;
+    static int pedidosDespachados;
+    static double sumaCiclos;
+    static double ultimoTiempo;
+    static double areaMuellesOcupados;
+    static double areaMecanicoOcupado;
+    static double areaCamionesEnTaller;
+
+    // Resultado de cada réplica (una posición por réplica)
+    static double[] ciclo = new double[CANT_REPLICAS];
+    static double[] utilMuelles = new double[CANT_REPLICAS];
+    static double[] utilMecanico = new double[CANT_REPLICAS];
+    static double[] stockouts = new double[CANT_REPLICAS];
+    static double[] operativos = new double[CANT_REPLICAS];
+    static double[] enTaller = new double[CANT_REPLICAS];
 
     public static void main(String[] args) throws Exception {
         for (int r = 1; r <= CANT_REPLICAS; r++) {
             ejecutarReplica(r, SEMILLA_BASE + r);
         }
+        imprimirReporte();
     }
 
     static void ejecutarReplica(int numero, long semilla) {
@@ -56,6 +75,13 @@ public class App {
         muellesLibres = CANT_MUELLES;
         contadorEventos = 0;
         lotesLlegados = 0;
+        lotesBackorder = 0;
+        pedidosDespachados = 0;
+        sumaCiclos = 0;
+        ultimoTiempo = 0;
+        areaMuellesOcupados = 0;
+        areaMecanicoOcupado = 0;
+        areaCamionesEnTaller = 0;
 
         camiones = new Camion[CANT_CAMION];
         for (int i = 0; i < CANT_CAMION; i++) {
@@ -66,9 +92,13 @@ public class App {
 
         while (!fel.estaVacia()) {
             Evento evento = fel.siguiente();
+
+            // Antes de cambiar el estado, se acumula el tiempo transcurrido (hasta el min 28,800 como máximo)
+            acumularEstadisticas(Math.min(evento.getTiempo(), TIEMPO_TOTAL));
             if (evento.getTiempo() > TIEMPO_TOTAL) {
                 break;
             }
+
             reloj = evento.getTiempo();
             contadorEventos++;
             // La traza solo se imprime en la réplica 1
@@ -97,21 +127,45 @@ public class App {
             }
         }
 
-        // Resumen mínimo por réplica (TEMPORAL, se puede borrar)
-        System.out.println("Replica " + numero + " | semilla " + semilla
-                + " | eventos: " + contadorEventos
-                + " | lotes: " + lotesLlegados
-                + " | inventario final: " + inventario.getCantidad());
+        // Métricas de esta réplica
+        int i = numero - 1;
+        ciclo[i] = sumaCiclos / pedidosDespachados;
+        utilMuelles[i] = areaMuellesOcupados / (CANT_MUELLES * TIEMPO_TOTAL) * 100;
+        utilMecanico[i] = areaMecanicoOcupado / TIEMPO_TOTAL * 100;
+        stockouts[i] = (double) lotesBackorder / lotesLlegados * 100;
+        enTaller[i] = areaCamionesEnTaller / TIEMPO_TOTAL;
+        operativos[i] = CANT_CAMION - enTaller[i];
+    }
+
+    // Suma al acumulado el tiempo que pasó con el estado actual del sistema
+    static void acumularEstadisticas(double hasta) {
+        double dt = hasta - ultimoTiempo;
+
+        areaMuellesOcupados += (CANT_MUELLES - muellesLibres) * dt;
+        if (!taller.estaLibre()) {
+            areaMecanicoOcupado += dt;
+        }
+
+        int camionesEnTaller = 0;
+        for (Camion camion : camiones) {
+            if (camion.getEstado() == EstadoCamion.EN_TALLER) {
+                camionesEnTaller++;
+            }
+        }
+        areaCamionesEnTaller += camionesEnTaller * dt;
+
+        ultimoTiempo = hasta;
     }
 
     static void llegadaPedido() {
         lotesLlegados++;
-        Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25));
+        Pedidos lote = new Pedidos(Distribuciones.uniformeDiscreta(10, 25), reloj);
 
         if (inventario.surtir(lote.getCantidad())) {
             colaCarga.add(lote);
             traza("    Lote de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
         } else {
+            lotesBackorder++;
             lote.setEnBackorder(true);
             backorders.add(lote);
             traza("    Lote de " + lote.getCantidad() + " u. en BACKORDER | inventario: " + inventario.getCantidad());
@@ -153,7 +207,7 @@ public class App {
             if (camion == null) {
                 return;
             }
-            colaCarga.poll();
+            camion.setPedido(colaCarga.poll());
             muellesLibres--;
             cambiarEstado(camion, EstadoCamion.CARGANDO);
 
@@ -163,6 +217,12 @@ public class App {
     }
 
     static void finCarga(Camion camion) {
+        // El camión sale del muelle con el lote: aquí termina el ciclo del pedido
+        Pedidos lote = camion.getPedido();
+        sumaCiclos += reloj - lote.getTiempoLlegada();
+        pedidosDespachados++;
+        camion.setPedido(null);
+
         muellesLibres++;
         cambiarEstado(camion, EstadoCamion.EN_RUTA);
         fel.agregar(new Evento(reloj + camion.duracionViaje(), TipoEvento.REGRESO_CAMION, camion));
@@ -213,5 +273,21 @@ public class App {
         if (trazando) {
             System.out.println(mensaje);
         }
+    }
+
+    static void imprimirReporte() {
+        System.out.println();
+        System.out.println("=== REPORTE: " + CANT_REPLICAS + " replicas de " + DIAS_SIM + " dias ===");
+        imprimirMetrica("Tiempo promedio de ciclo de un pedido (min)", ciclo);
+        imprimirMetrica("Utilizacion de los muelles (%)", utilMuelles);
+        imprimirMetrica("Utilizacion del mecanico (%)", utilMecanico);
+        imprimirMetrica("Pedidos con stockout (%)", stockouts);
+        imprimirMetrica("Camiones operativos (promedio)", operativos);
+        imprimirMetrica("Camiones en taller (promedio)", enTaller);
+    }
+
+    static void imprimirMetrica(String nombre, double[] datos) {
+        System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n",
+                nombre, Estadisticas.media(datos), Estadisticas.desviacion(datos));
     }
 }
