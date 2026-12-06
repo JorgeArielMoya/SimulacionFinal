@@ -300,7 +300,7 @@ public class App
             else 
             {
                 taller.esperar(camion);
-                traza("    Mecanicos ocupados: camiones esperando en taller: " + taller.getCamionesEnEspera());
+                traza("Mecanicos ocupados: camiones esperando en taller: " + taller.getCamionesEnEspera());
             }
         } 
         else 
