@@ -1,5 +1,7 @@
-import models.Camion;
-import models.Taller;
+import models.Distribuciones;
+import models.Evento;
+import models.FEL;
+import models.TipoEvento;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -9,40 +11,32 @@ public class App {
         final int CANT_MUELLES = 2;
         final double MEDIA_LLEGADA = 25;
 
-        Camion[] camiones = new Camion[CANT_CAMION];
-        for (int i = 0; i < CANT_CAMION; i++) {
-            camiones[i] = new Camion();
-        }
+        FEL fel = new FEL();
+        double reloj = 0;
+        boolean terminar = false;
 
-        Taller taller = new Taller();
+        // Eventos iniciales (TEMPORAL: la prueba termina en el min 200)
+        fel.agregar(new Evento(Distribuciones.exponencial(MEDIA_LLEGADA), TipoEvento.LLEGADA_PEDIDO));
+        fel.agregar(new Evento(200, TipoEvento.FIN_SIMULACION));
 
-        for (int minuto = 0; minuto <= MINS_JORNADA; minuto++) {
-            for (int i = 0; i < CANT_CAMION; i++) {
-                Camion camion = camiones[i];
+        // Motor: sacar el siguiente evento, avanzar el reloj y procesarlo
+        while (!fel.estaVacia() && !terminar) {
+            Evento evento = fel.siguiente();
+            reloj = evento.getTiempo();
 
-                if (camion.regresar(minuto)) {
-                    if (camion.requiereMantenimiento()) {
-                        taller.recibir(camion, minuto);
-                        System.out.println("Min " + minuto + ": camión " + (i + 1)
-                                + " regresó y se AVERIÓ (en espera en taller: "
-                                + taller.getCamionesEnEspera() + ")");
-                    } else {
-                        camion.setEstaDisponible(true);
-                    }
-                }
-
-                if (camion.isEstaDisponible()) {
-                    camion.salirARuta(minuto);
-                }
-            }
-
-            Camion reparado = taller.actualizar(minuto);
-            if (reparado != null) {
-                for (int i = 0; i < CANT_CAMION; i++) {
-                    if (camiones[i] == reparado) {
-                        System.out.println("Min " + minuto + ": camión " + (i + 1) + " reparado");
-                    }
-                }
+            switch (evento.getTipo()) {
+                case LLEGADA_PEDIDO:
+                    System.out.println("Min " + Math.round(reloj) + ": llegó un lote de pedidos");
+            
+                    fel.agregar(new Evento(reloj + Distribuciones.exponencial(MEDIA_LLEGADA),
+                            TipoEvento.LLEGADA_PEDIDO));
+                    break;
+                case FIN_SIMULACION:
+                    System.out.println("Min " + Math.round(reloj) + ": fin de la simulación");
+                    terminar = true;
+                    break;
+                default:
+                    break;
             }
         }
     }
