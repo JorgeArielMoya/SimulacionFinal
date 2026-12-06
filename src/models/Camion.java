@@ -7,45 +7,38 @@ public class Camion
     private static final double VIAJE_MINIMO = 45;
     private static final double PROB_AVERIA = 0.15;
 
-    private boolean estaDisponible;
-    private boolean enRuta;
-    private double tiempoRegreso;
+    private int id;
+    private EstadoCamion estado;
 
-    public Camion() 
+    public Camion(int id) 
     {
-        this.estaDisponible = true;
+        this.id = id;
+        this.estado = EstadoCamion.DISPONIBLE;
+    }
+
+    public int getId() 
+    {
+        return id;
+    }
+
+    public EstadoCamion getEstado() 
+    {
+        return estado;
+    }
+
+    public void setEstado(EstadoCamion estado) 
+    {
+        this.estado = estado;
     }
 
     public boolean isEstaDisponible() 
     {
-        return estaDisponible;
+        return estado == EstadoCamion.DISPONIBLE;
     }
 
-    public void setEstaDisponible(boolean estaDisponible) 
+    public double duracionViaje() 
     {
-        this.estaDisponible = estaDisponible;
-    }
-
-    public double getTiempoRegreso() 
-    {
-        return tiempoRegreso;
-    }
-
-    public void salirARuta(double tiempoActual)
-    {
-        estaDisponible = false;
-        enRuta = true;
-        tiempoRegreso = tiempoActual + Distribuciones.normalTruncada(VIAJE_MEDIA, VIAJE_DESV, VIAJE_MINIMO);
-    }
-
-    public boolean regresar(double tiempoActual) 
-    {
-        if (enRuta && tiempoActual >= tiempoRegreso) 
-        {
-            enRuta = false;
-            return true;
-        }
-        return false;
+        return Distribuciones.normalTruncada(VIAJE_MEDIA, VIAJE_DESV, VIAJE_MINIMO);
     }
 
     public boolean requiereMantenimiento() 
