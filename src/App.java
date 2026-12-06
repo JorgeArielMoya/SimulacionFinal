@@ -110,7 +110,7 @@ public class App
         {
             Evento evento = fel.siguiente();
             acumularEstadisticas(Math.min(evento.getTiempo(), TIEMPO_TOTAL));
-            
+
             if (evento.getTiempo() > TIEMPO_TOTAL) 
             {
                 break;
@@ -130,18 +130,23 @@ public class App
                 case LLEGADA_PEDIDO:
                     llegadaPedido();
                     break;
+
                 case FIN_CARGA:
                     finCarga(camion);
                     break;
+
                 case REGRESO_CAMION:
                     regresoCamion(camion);
                     break;
+
                 case FIN_REVISION:
                     evaluarAveria(camion);
                     break;
+
                 case FIN_REPARACION:
                     finReparacion(camion);
                     break;
+                    
                 case LLEGADA_ORDEN:
                     llegadaOrden();
                     break;
