@@ -7,17 +7,28 @@ public class Taller
 {
     private static final double REPARACION_MEDIA = 60;
 
-    private boolean ocupado = false;
+    private int cantMecanicos;
+    private int mecanicosOcupados = 0;
     private Queue<Camion> colaEspera = new LinkedList<>();
 
-    public boolean estaLibre() 
+    public Taller(int cantMecanicos) 
     {
-        return !ocupado;
+        this.cantMecanicos = cantMecanicos;
+    }
+
+    public boolean hayMecanicoLibre() 
+    {
+        return mecanicosOcupados < cantMecanicos;
+    }
+
+    public int getMecanicosOcupados() 
+    {
+        return mecanicosOcupados;
     }
 
     public double iniciarReparacion() 
     {
-        ocupado = true;
+        mecanicosOcupados++;
         return Distribuciones.exponencial(REPARACION_MEDIA);
     }
 
@@ -28,7 +39,7 @@ public class Taller
 
     public Camion terminarReparacion() 
     {
-        ocupado = false;
+        mecanicosOcupados--;
         return colaEspera.poll();
     }
 
