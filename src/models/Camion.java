@@ -1,7 +1,6 @@
 package models;
 
-public class Camion 
-{
+public class Camion {
     private static final double VIAJE_MEDIA = 90;
     private static final double VIAJE_DESV = 15;
     private static final double VIAJE_MINIMO = 45;
@@ -9,6 +8,7 @@ public class Camion
 
     private int id;
     private EstadoCamion estado;
+    private Pedidos pedido;
 
     public Camion(int id) 
     {
@@ -29,6 +29,16 @@ public class Camion
     public void setEstado(EstadoCamion estado) 
     {
         this.estado = estado;
+    }
+
+    public Pedidos getPedido() 
+    {
+        return pedido;
+    }
+
+    public void setPedido(Pedidos pedido) 
+    {
+        this.pedido = pedido;
     }
 
     public boolean isEstaDisponible() 
