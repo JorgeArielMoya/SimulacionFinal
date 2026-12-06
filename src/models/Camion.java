@@ -5,8 +5,10 @@ public class Camion
     private static final double VIAJE_MEDIA = 90;
     private static final double VIAJE_DESV = 15;
     private static final double VIAJE_MINIMO = 45;
+    private static final double PROB_AVERIA = 0.15;
 
     private boolean estaDisponible;
+    private boolean enRuta;
     private double tiempoRegreso;
 
     public Camion() 
@@ -29,16 +31,25 @@ public class Camion
         return tiempoRegreso;
     }
 
-    public void salirARuta(double tiempoActual) 
+    public void salirARuta(double tiempoActual)
     {
         estaDisponible = false;
+        enRuta = true;
         tiempoRegreso = tiempoActual + Distribuciones.normalTruncada(VIAJE_MEDIA, VIAJE_DESV, VIAJE_MINIMO);
     }
 
-    public void regresar(double tiempoActual) 
+    public boolean regresar(double tiempoActual) 
     {
-        if (!estaDisponible && tiempoActual >= tiempoRegreso) {
-            estaDisponible = true;
+        if (enRuta && tiempoActual >= tiempoRegreso) 
+        {
+            enRuta = false;
+            return true;
         }
+        return false;
+    }
+
+    public boolean requiereMantenimiento() 
+    {
+        return Distribuciones.ocurre(PROB_AVERIA);
     }
 }
