@@ -7,9 +7,13 @@ public class Inventario
     private static final double LEAD_MEDIA = 180;
     private static final double LEAD_DESV = 25;
 
-    public static int cantidad = NIVEL_MAXIMO;
-
+    private int cantidad = NIVEL_MAXIMO;
     private boolean ordenEnTransito = false;
+
+    public int getCantidad() 
+    {
+        return cantidad;
+    }
 
     public boolean surtir(int unidades) 
     {
