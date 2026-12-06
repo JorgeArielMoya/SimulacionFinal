@@ -46,7 +46,6 @@ public class App {
     static double areaMecanicoOcupado;
     static double areaCamionesEnTaller;
 
-    // Resultado de cada réplica (una posición por réplica)
     static double[] ciclo = new double[CANT_REPLICAS];
     static double[] utilMuelles = new double[CANT_REPLICAS];
     static double[] utilMecanico = new double[CANT_REPLICAS];
@@ -64,7 +63,6 @@ public class App {
     static void ejecutarReplica(int numero, long semilla) {
         final double TIEMPO_TOTAL = (double) DIAS_SIM * MINS_JORNADA;
 
-        // Todo empieza de cero en cada réplica
         Distribuciones.setSemilla(semilla);
         fel = new FEL();
         reloj = 0;
@@ -93,7 +91,6 @@ public class App {
         while (!fel.estaVacia()) {
             Evento evento = fel.siguiente();
 
-            // Antes de cambiar el estado, se acumula el tiempo transcurrido (hasta el min 28,800 como máximo)
             acumularEstadisticas(Math.min(evento.getTiempo(), TIEMPO_TOTAL));
             if (evento.getTiempo() > TIEMPO_TOTAL) {
                 break;
@@ -101,7 +98,6 @@ public class App {
 
             reloj = evento.getTiempo();
             contadorEventos++;
-            // La traza solo se imprime en la réplica 1
             trazando = MODO_TRAZA && numero == 1 && contadorEventos <= MAX_TRAZA;
 
             Camion camion = evento.getCamion();
@@ -127,7 +123,6 @@ public class App {
             }
         }
 
-        // Métricas de esta réplica
         int i = numero - 1;
         ciclo[i] = sumaCiclos / pedidosDespachados;
         utilMuelles[i] = areaMuellesOcupados / (CANT_MUELLES * TIEMPO_TOTAL) * 100;
@@ -137,7 +132,6 @@ public class App {
         operativos[i] = CANT_CAMION - enTaller[i];
     }
 
-    // Suma al acumulado el tiempo que pasó con el estado actual del sistema
     static void acumularEstadisticas(double hasta) {
         double dt = hasta - ultimoTiempo;
 
@@ -180,7 +174,6 @@ public class App {
         inventario.recibirOrden();
         traza("    Llego la orden de compra | inventario: " + inventario.getCantidad());
 
-        // Los backorders se surten en orden de llegada
         while (!backorders.isEmpty() && inventario.surtir(backorders.peek().getCantidad())) {
             Pedidos lote = backorders.poll();
             lote.setEnBackorder(false);
@@ -200,7 +193,6 @@ public class App {
         }
     }
 
-    // Camiones disponibles entran a los muelles libres mientras haya lotes esperando
     static void asignarCamiones() {
         while (muellesLibres > 0 && !colaCarga.isEmpty()) {
             Camion camion = buscarCamionDisponible();
@@ -217,7 +209,6 @@ public class App {
     }
 
     static void finCarga(Camion camion) {
-        // El camión sale del muelle con el lote: aquí termina el ciclo del pedido
         Pedidos lote = camion.getPedido();
         sumaCiclos += reloj - lote.getTiempoLlegada();
         pedidosDespachados++;
