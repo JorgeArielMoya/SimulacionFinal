@@ -354,8 +354,7 @@ public class App
         for (int e = 0; e < ESCENARIOS.length; e++) 
         {
             Resultados res = resultados[e];
-            System.out.println();
-            System.out.println("=== " + ESCENARIOS[e].getNombre() + ": "+ CANT_REPLICAS + " replicas de " + DIAS_SIM + " dias ===");
+            System.out.println("\n=== " + ESCENARIOS[e].getNombre() + ": "+ CANT_REPLICAS + " replicas de " + DIAS_SIM + " dias ===");
             imprimirMetrica("Tiempo promedio de ciclo de un pedido (min)", res.ciclo);
             imprimirMetrica("Utilizacion de los muelles (%)", res.utilMuelles);
             imprimirMetrica("Utilizacion de los mecanicos (%)", res.utilMecanicos);
@@ -363,23 +362,6 @@ public class App
             imprimirMetrica("Camiones operativos (promedio)", res.operativos);
             imprimirMetrica("Camiones en taller (promedio)", res.enTaller);
         }
-
-        System.out.println();
-        System.out.println("=== COMPARACION (medias entre replicas) ===");
-        System.out.printf("%-46s", "");
-
-        for (String etiqueta : ETIQUETAS) 
-        {
-            System.out.printf("%10s", etiqueta);
-        }
-
-        System.out.println();
-        imprimirFila("Tiempo promedio de ciclo de un pedido (min)", resultados, res -> res.ciclo);
-        imprimirFila("Utilizacion de los muelles (%)", resultados, res -> res.utilMuelles);
-        imprimirFila("Utilizacion de los mecanicos (%)", resultados, res -> res.utilMecanicos);
-        imprimirFila("Pedidos con stockout (%)", resultados, res -> res.stockouts);
-        imprimirFila("Camiones operativos (promedio)", resultados, res -> res.operativos);
-        imprimirFila("Camiones en taller (promedio)", resultados, res -> res.enTaller);
     }
 
     static void imprimirMetrica(String nombre, double[] datos) 
