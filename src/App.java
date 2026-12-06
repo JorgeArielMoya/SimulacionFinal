@@ -1,4 +1,5 @@
 import models.Camion;
+import models.Taller;
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -8,18 +9,41 @@ public class App {
         final int CANT_MUELLES = 2;
         final double MEDIA_LLEGADA = 25;
 
-        // Prueba rápida: un camión sale a ruta 5 veces seguidas
-        Camion camion = new Camion();
-        double tiempo = 0;
-        for (int i = 1; i <= 5; i++) {
-            camion.salirARuta(tiempo);
-            double viaje = camion.getTiempoRegreso() - tiempo;
-            tiempo = camion.getTiempoRegreso();
-            camion.regresar(tiempo);
+        Camion[] camiones = new Camion[CANT_CAMION];
+        for (int i = 0; i < CANT_CAMION; i++) {
+            camiones[i] = new Camion();
+        }
 
-            System.out.println("Viaje " + i + ": " + Math.round(viaje) + " min"
-                    + " | regresa en el min " + Math.round(tiempo)
-                    + " | disponible: " + camion.isEstaDisponible());
+        Taller taller = new Taller();
+
+        for (int minuto = 0; minuto <= MINS_JORNADA; minuto++) {
+            for (int i = 0; i < CANT_CAMION; i++) {
+                Camion camion = camiones[i];
+
+                if (camion.regresar(minuto)) {
+                    if (camion.requiereMantenimiento()) {
+                        taller.recibir(camion, minuto);
+                        System.out.println("Min " + minuto + ": camión " + (i + 1)
+                                + " regresó y se AVERIÓ (en espera en taller: "
+                                + taller.getCamionesEnEspera() + ")");
+                    } else {
+                        camion.setEstaDisponible(true);
+                    }
+                }
+
+                if (camion.isEstaDisponible()) {
+                    camion.salirARuta(minuto);
+                }
+            }
+
+            Camion reparado = taller.actualizar(minuto);
+            if (reparado != null) {
+                for (int i = 0; i < CANT_CAMION; i++) {
+                    if (camiones[i] == reparado) {
+                        System.out.println("Min " + minuto + ": camión " + (i + 1) + " reparado");
+                    }
+                }
+            }
         }
     }
 }
