@@ -1,6 +1,7 @@
 package models;
 
-public enum EstadoCamion {
+public enum EstadoCamion 
+{
     DISPONIBLE,
     CARGANDO,
     EN_RUTA,

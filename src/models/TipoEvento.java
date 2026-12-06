@@ -1,6 +1,7 @@
 package models;
 
-public enum TipoEvento {
+public enum TipoEvento 
+{
     LLEGADA_PEDIDO,
     FIN_CARGA,
     REGRESO_CAMION,
