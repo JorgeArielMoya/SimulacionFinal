@@ -2,7 +2,8 @@ package models;
 
 import java.util.Random;
 
-public class Distribuciones {
+public class Distribuciones 
+{
     private static final Random random = new Random();
 
     public static double triangular(double min, double moda, double max) 
@@ -10,13 +11,9 @@ public class Distribuciones {
         double u = random.nextDouble();
         double puntoCorte = (moda - min) / (max - min);
 
-        if (u < puntoCorte) 
-        {
+        if (u < puntoCorte) {
             return min + Math.sqrt(u * (max - min) * (moda - min));
-        } 
-
-        else 
-        {
+        } else {
             return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
         }
     }
@@ -35,5 +32,13 @@ public class Distribuciones {
     public static double normal(double media, double desviacion) 
     {
         return media + desviacion * random.nextGaussian();
+    }
+
+    public static double normalTruncada(double media, double desviacion, double minimo) {
+        double valor = normal(media, desviacion);
+        while (valor < minimo) {
+            valor = normal(media, desviacion);
+        }
+        return valor;
     }
 }
