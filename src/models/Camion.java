@@ -1,10 +1,10 @@
 package models;
 
-public class Camion {
+public class Camion 
+{
     private static final double VIAJE_MEDIA = 90;
     private static final double VIAJE_DESV = 15;
     private static final double VIAJE_MINIMO = 45;
-    private static final double PROB_AVERIA = 0.15;
 
     private int id;
     private EstadoCamion estado;
@@ -51,8 +51,8 @@ public class Camion {
         return Distribuciones.normalTruncada(VIAJE_MEDIA, VIAJE_DESV, VIAJE_MINIMO);
     }
 
-    public boolean requiereMantenimiento() 
+    public boolean requiereMantenimiento(double probabilidad) 
     {
-        return Distribuciones.ocurre(PROB_AVERIA);
+        return Distribuciones.ocurre(probabilidad);
     }
 }
