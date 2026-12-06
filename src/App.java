@@ -26,6 +26,7 @@ public class App
 
     static final boolean MODO_TRAZA = true;
     static final int MAX_TRAZA = 50;
+    static final int PAUSA_MS = 500;
 
     static final Escenario[] ESCENARIOS = {
         new Escenario("Base (referencia)", 2, 1, 0.15, 0),
@@ -74,7 +75,7 @@ public class App
         imprimirReporte(resultados);
     }
 
-    static void ejecutarReplica(Escenario escenario, Resultados res, int numero, long semilla) 
+    static void ejecutarReplica(Escenario escenario, Resultados res, int numero, long semilla) throws InterruptedException
     {
         final double TIEMPO_TOTAL = (double) DIAS_SIM * MINS_JORNADA;
 
@@ -124,6 +125,11 @@ public class App
 
             traza("#" + contadorEventos + " | Min " + Math.round(reloj) + " | " + evento.getTipo()
                     + (camion != null ? " | Camion " + camion.getId() : ""));
+            
+            if (trazando)
+            {
+                Thread.sleep(PAUSA_MS);
+            }
 
             switch (evento.getTipo()) 
             {
@@ -146,7 +152,7 @@ public class App
                 case FIN_REPARACION:
                     finReparacion(camion);
                     break;
-                    
+
                 case LLEGADA_ORDEN:
                     llegadaOrden();
                     break;
