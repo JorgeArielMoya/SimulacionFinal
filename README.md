@@ -46,3 +46,50 @@ El proyecto utiliza una arquitectura basada en una **Lista de Eventos Futuros (F
   - Nivel de servicio del inventario (stockouts).
   - Disponibilidad de la flota.
   - Comparación del rendimiento de los escenarios de mejora.
+
+---
+
+## 📁 Estructura del Proyecto
+
+```text
+SimulacionFinal/
+├── .vscode/                  # Configuración de Visual Studio Code
+│   └── settings.json
+│
+├── bin/                      # Archivos compilados (.class)
+│   ├── App.class
+│   └── models/
+│       ├── Camion.class
+│       ├── Distribuciones.class
+│       ├── Escenario.class
+│       ├── Estadisticas.class
+│       ├── EstadoCamion.class
+│       ├── Evento.class
+│       ├── FEL.class
+│       ├── Inventario.class
+│       ├── Pedidos.class
+│       ├── Resultados.class
+│       ├── Taller.class
+│       └── TipoEvento.class
+│
+├── lib/                      # Librerías externas
+│
+├── src/                      # Código fuente del proyecto
+│   ├── models/               # Modelos y lógica de simulación
+│   │   ├── Camion.java
+│   │   ├── Distribuciones.java
+│   │   ├── Escenario.java
+│   │   ├── Estadisticas.java
+│   │   ├── EstadoCamion.java
+│   │   ├── Evento.java
+│   │   ├── FEL.java
+│   │   ├── Inventario.java
+│   │   ├── Pedidos.java
+│   │   ├── Resultados.java
+│   │   ├── Taller.java
+│   │   └── TipoEvento.java
+│   │
+│   └── App.java              # Clase principal
+│
+└── README.md                 # Documentación del proyecto
+```
