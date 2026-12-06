@@ -1,17 +1,21 @@
 package models;
 
-public class Camion {
+public class Camion 
+{
     private boolean estaDisponible;
 
-    public Camion() {
+    public Camion() 
+    {
         this.estaDisponible = true;
     }
 
-    public boolean isEstaDisponible() {
+    public boolean isEstaDisponible() 
+    {
         return estaDisponible;
     }
 
-    public void setEstaDisponible(boolean estaDisponible) {
+    public void setEstaDisponible(boolean estaDisponible) 
+    {
         this.estaDisponible = estaDisponible;
     }
 }

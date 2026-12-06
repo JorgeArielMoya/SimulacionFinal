@@ -1,23 +1,28 @@
 package models;
 
-public class Pedidos {
+public class Pedidos 
+{
     private int cantidad;
     private boolean enBackorder;
 
-    public Pedidos(int cantidad) {
+    public Pedidos(int cantidad) 
+    {
         this.cantidad = cantidad;
         this.enBackorder = false;
     }
 
-    public int getCantidad() {
+    public int getCantidad() 
+    {
         return cantidad;
     }
 
-    public boolean isEnBackorder() {
+    public boolean isEnBackorder() 
+    {
         return enBackorder;
     }
 
-    public void setEnBackorder(boolean enBackorder) {
+    public void setEnBackorder(boolean enBackorder) 
+    {
         this.enBackorder = enBackorder;
     }
 }
