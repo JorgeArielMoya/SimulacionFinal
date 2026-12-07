@@ -41,7 +41,7 @@ public class App
     static Camion[] camiones;
     static Inventario inventario;
     static Taller taller;
-    static Queue<Pedidos> colaCarga;  
+    static Queue<Pedidos> colaPedidos;  
     static Queue<Pedidos> backorders;
     static int muellesLibres;
 
@@ -85,7 +85,7 @@ public class App
         reloj = 0;
         inventario = new Inventario();
         taller = new Taller(esc.getCantMecanicos());
-        colaCarga = new LinkedList<>();
+        colaPedidos = new LinkedList<>();
         backorders = new LinkedList<>();
         muellesLibres = esc.getCantMuelles();
         contadorEventos = 0;
@@ -194,7 +194,7 @@ public class App
 
         if (inventario.surtir(lote.getCantidad()))  
         {
-            colaCarga.add(lote);
+            colaPedidos.add(lote);
             traza("Lote de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
         } 
 
@@ -219,7 +219,7 @@ public class App
         while (!backorders.isEmpty() && inventario.surtir(backorders.peek().getCantidad())) {
             Pedidos lote = backorders.poll();
             lote.setEnBackorder(false);
-            colaCarga.add(lote);
+            colaPedidos.add(lote);
             traza("Backorder de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
         }
 
@@ -238,7 +238,7 @@ public class App
 
     static void asignarCamiones() 
     {
-        while (muellesLibres > 0 && !colaCarga.isEmpty()) 
+        while (muellesLibres > 0 && !colaPedidos.isEmpty()) 
         {
             Camion camion = buscarCamionDisponible();
 
@@ -247,7 +247,7 @@ public class App
                 return;
             }
 
-            camion.setPedido(colaCarga.poll());
+            camion.setPedido(colaPedidos.poll());
             muellesLibres--;
             cambiarEstado(camion, EstadoCamion.CARGANDO);
 
