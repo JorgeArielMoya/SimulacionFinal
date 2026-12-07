@@ -229,11 +229,11 @@ public class App
 
     static void revisarReorden() 
     {
-        double leadTime = inventario.reordenar();
-        if (leadTime > 0) 
+        double tiempoLlegada = inventario.reordenar();
+        if (tiempoLlegada > 0) 
         {
-            fel.agregar(new Evento(reloj + leadTime, TipoEvento.LLEGADA_ORDEN));
-            traza("Orden de compra emitida (llega en el min " + Math.round(reloj + leadTime) + ")");
+            fel.agregar(new Evento(reloj + tiempoLlegada, TipoEvento.LLEGADA_ORDEN));
+            traza("Orden de compra emitida (llega en el min " + Math.round(reloj + tiempoLlegada) + ")");
         }
     }
 
