@@ -216,7 +216,8 @@ public class App
         inventario.recibirOrden();
         traza("Llego la orden de compra | inventario: " + inventario.getCantidad());
 
-        while (!backorders.isEmpty() && inventario.surtir(backorders.peek().getCantidad())) {
+        while (!backorders.isEmpty() && inventario.surtir(backorders.peek().getCantidad())) 
+        {
             Pedidos lote = backorders.poll();
             lote.setEnBackorder(false);
             colaPedidos.add(lote);
