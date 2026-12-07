@@ -119,7 +119,7 @@ public class App
 
             reloj = evento.getTiempo();
             contadorEventos++;
-            trazando = MODO_TRAZA && numero == 1 && contadorEventos <= MAX_EVENTOS;
+            trazando = (MODO_TRAZA && numero == 1) && (contadorEventos <= MAX_EVENTOS);
 
             Camion camion = evento.getCamion();
 
