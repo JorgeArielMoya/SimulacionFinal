@@ -25,7 +25,7 @@ public class App
     static final long SEMILLA_BASE = 12345; 
 
     static final boolean MODO_TRAZA = true;
-    static final int MAX_TRAZA = 50;
+    static final int MAX_EVENTOS = 50;
     static final int PAUSA_MS = 500;
 
     static final Escenario[] ESCENARIOS = {
@@ -119,7 +119,7 @@ public class App
 
             reloj = evento.getTiempo();
             contadorEventos++;
-            trazando = MODO_TRAZA && numero == 1 && contadorEventos <= MAX_TRAZA;
+            trazando = MODO_TRAZA && numero == 1 && contadorEventos <= MAX_EVENTOS;
 
             Camion camion = evento.getCamion();
 
