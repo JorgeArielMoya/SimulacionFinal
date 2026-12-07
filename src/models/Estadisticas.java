@@ -14,8 +14,7 @@ public class Estadisticas
 
     public static double desviacion(double[] datos) 
     {
-        double m = media(datos);
-        double suma = 0;
+        double m = media(datos), suma = 0;
         for (double d : datos) 
         {
             suma += (d - m) * (d - m);
