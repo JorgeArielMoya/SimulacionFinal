@@ -1,6 +1,5 @@
 import java.util.LinkedList;
 import java.util.Queue;
-import java.util.function.Function;
 import models.Camion;
 import models.Distribuciones;
 import models.Escenario;
@@ -33,7 +32,6 @@ public class App
         new Escenario("Escenario 1: tercer muelle", 3, 1, 0.15, 0),
         new Escenario("Escenario 2: 2do mecanico y preventivo", 2, 2, 0.05, 10)
     };
-    static final String[] ETIQUETAS = {"Base", "Esc. 1", "Esc. 2"};
 
     static Escenario esc; 
     static FEL fel;
@@ -369,15 +367,5 @@ public class App
     static void imprimirMetrica(String nombre, double[] datos) 
     {
         System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n",nombre, Estadisticas.media(datos), Estadisticas.desviacion(datos));
-    }
-
-    static void imprimirFila(String nombre, Resultados[] resultados, Function<Resultados, double[]> metrica) 
-    {
-        System.out.printf("%-46s", nombre);
-        for (Resultados res : resultados) 
-        {
-            System.out.printf("%10.2f", Estadisticas.media(metrica.apply(res)));
-        }
-        System.out.println();
     }
 }
