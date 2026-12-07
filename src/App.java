@@ -354,18 +354,13 @@ public class App
         for (int e = 0; e < ESCENARIOS.length; e++) 
         {
             Resultados res = resultados[e];
-            System.out.println("\n=== " + ESCENARIOS[e].getNombre() + ": "+ CANT_REPLICAS + " replicas de " + DIAS_SIM + " dias ===");
-            imprimirMetrica("Tiempo promedio de ciclo de un pedido (min)", res.ciclo);
-            imprimirMetrica("Utilizacion de los muelles (%)", res.utilMuelles);
-            imprimirMetrica("Utilizacion de los mecanicos (%)", res.utilMecanicos);
-            imprimirMetrica("Pedidos con stockout (%)", res.stockouts);
-            imprimirMetrica("Camiones operativos (promedio)", res.operativos);
-            imprimirMetrica("Camiones en taller (promedio)", res.enTaller);
+            System.out.println("\n=== " + ESCENARIOS[e].getNombre() + ": " + CANT_REPLICAS + " replicas de " + DIAS_SIM + " dias ===");
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Tiempo promedio de ciclo de un pedido (min)", Estadisticas.media(res.ciclo), Estadisticas.desviacion(res.ciclo));
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Utilizacion de los muelles (%)", Estadisticas.media(res.utilMuelles), Estadisticas.desviacion(res.utilMuelles));
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Utilizacion de los mecanicos (%)", Estadisticas.media(res.utilMecanicos), Estadisticas.desviacion(res.utilMecanicos));
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Pedidos con stockout (%)", Estadisticas.media(res.stockouts), Estadisticas.desviacion(res.stockouts));
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Camiones operativos (promedio)", Estadisticas.media(res.operativos), Estadisticas.desviacion(res.operativos));
+            System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n", "Camiones en taller (promedio)", Estadisticas.media(res.enTaller), Estadisticas.desviacion(res.enTaller));
         }
-    }
-
-    static void imprimirMetrica(String nombre, double[] datos) 
-    {
-        System.out.printf("%-46s media: %8.2f | desv. est.: %7.2f%n",nombre, Estadisticas.media(datos), Estadisticas.desviacion(datos));
     }
 }
