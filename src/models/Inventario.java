@@ -4,8 +4,8 @@ public class Inventario
 {
     private static final int NIVEL_MAXIMO = 200;  
     private static final int PUNTO_REORDEN = 60;   
-    private static final double LEAD_MEDIA = 180;
-    private static final double LEAD_DESV = 25;
+    private static final double TIEMPO_ENTREGA_MEDIA = 180;
+    private static final double TIEMPO_ENTREGA = 25;
 
     private int cantidad = NIVEL_MAXIMO;
     private boolean ordenEnTransito = false;
@@ -30,7 +30,7 @@ public class Inventario
         if (cantidad <= PUNTO_REORDEN && !ordenEnTransito) 
         {
             ordenEnTransito = true;
-            return Distribuciones.normal(LEAD_MEDIA, LEAD_DESV);
+            return Distribuciones.normal(TIEMPO_ENTREGA_MEDIA, TIEMPO_ENTREGA);
         }
         return -1;
     }
