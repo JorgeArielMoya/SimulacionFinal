@@ -19,7 +19,7 @@ public class App
     static final int CANT_CAMION = 6;
     static final int MINS_JORNADA = 960;
     static final int DIAS_SIM = 30;
-    static final double MEDIA_LLEGADA = 25;
+    static final double MEDIA_LLEGADA_PEDIDOS = 25;
 
     static final int CANT_REPLICAS = 25;
     static final long SEMILLA_BASE = 12345; 
@@ -105,7 +105,7 @@ public class App
             camiones[i] = new Camion(i + 1);
         }
 
-        fel.agregar(new Evento(Distribuciones.exponencial(MEDIA_LLEGADA), TipoEvento.LLEGADA_PEDIDO));
+        fel.agregar(new Evento(Distribuciones.exponencial(MEDIA_LLEGADA_PEDIDOS), TipoEvento.LLEGADA_PEDIDO));
 
         while (!fel.estaVacia()) 
         {
@@ -207,7 +207,7 @@ public class App
         }
 
         revisarReorden();
-        fel.agregar(new Evento(reloj + Distribuciones.exponencial(MEDIA_LLEGADA), TipoEvento.LLEGADA_PEDIDO));
+        fel.agregar(new Evento(reloj + Distribuciones.exponencial(MEDIA_LLEGADA_PEDIDOS), TipoEvento.LLEGADA_PEDIDO));
         asignarCamiones();
     }
 
