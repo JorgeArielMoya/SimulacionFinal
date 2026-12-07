@@ -374,7 +374,8 @@ public class App
     static void imprimirFila(String nombre, Resultados[] resultados, Function<Resultados, double[]> metrica) 
     {
         System.out.printf("%-46s", nombre);
-        for (Resultados res : resultados) {
+        for (Resultados res : resultados) 
+        {
             System.out.printf("%10.2f", Estadisticas.media(metrica.apply(res)));
         }
         System.out.println();
