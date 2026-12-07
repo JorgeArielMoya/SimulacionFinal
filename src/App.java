@@ -195,7 +195,7 @@ public class App
         if (inventario.surtir(lote.getCantidad()))  
         {
             colaPedidos.add(lote);
-            traza("Lote de " + lote.getCantidad() + " u. surtido | inventario: " + inventario.getCantidad());
+            traza("Lote de " + lote.getCantidad() + " u. surtido | inventario actual: " + inventario.getCantidad());
         } 
 
         else 
@@ -203,7 +203,7 @@ public class App
             lotesBackorder++;
             lote.setEnBackorder(true);
             backorders.add(lote);
-            traza("Lote de " + lote.getCantidad() + " u. en BACKORDER | inventario: " + inventario.getCantidad());
+            traza("Lote de " + lote.getCantidad() + " u. en BACKORDER | inventario acutal: " + inventario.getCantidad());
         }
 
         revisarReorden();
@@ -230,7 +230,8 @@ public class App
     static void revisarReorden() 
     {
         double leadTime = inventario.reordenar();
-        if (leadTime > 0) {
+        if (leadTime > 0) 
+        {
             fel.agregar(new Evento(reloj + leadTime, TipoEvento.LLEGADA_ORDEN));
             traza("Orden de compra emitida (llega en el min " + Math.round(reloj + leadTime) + ")");
         }
