@@ -21,10 +21,7 @@ public class Distribuciones
             return min + Math.sqrt(u * (max - min) * (moda - min));
         } 
 
-        else 
-        {
-            return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
-        }
+        return max - Math.sqrt((1 - u) * (max - min) * (max - moda));
     }
 
     public static double exponencial(double media) 
