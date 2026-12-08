@@ -51,9 +51,9 @@ public class App
     static int pedidosDespachados;
     static double sumaCiclos;
     static double ultimoTiempo;
-    static double areaMuellesOcupados;
-    static double areaMecanicosOcupados;
-    static double areaCamionesEnTaller;
+    static double minutosMuellesOcupados;
+    static double minutosMecanicosOcupados;
+    static double minutosCamionesEnTaller;
 
     public static void main(String[] args) throws Exception 
     {
@@ -92,9 +92,9 @@ public class App
         pedidosDespachados = 0;
         sumaCiclos = 0;
         ultimoTiempo = 0;
-        areaMuellesOcupados = 0;
-        areaMecanicosOcupados = 0;
-        areaCamionesEnTaller = 0;
+        minutosMuellesOcupados = 0;
+        minutosMecanicosOcupados = 0;
+        minutosCamionesEnTaller = 0;
 
         camiones = new Camion[CANT_CAMION];
 
@@ -159,10 +159,10 @@ public class App
 
         int i = numero - 1;
         res.ciclo[i] = sumaCiclos / pedidosDespachados;
-        res.utilMuelles[i] = areaMuellesOcupados / (esc.getCantMuelles() * TIEMPO_TOTAL) * 100;
-        res.utilMecanicos[i] = areaMecanicosOcupados / (esc.getCantMecanicos() * TIEMPO_TOTAL) * 100;
+        res.utilMuelles[i] = minutosMuellesOcupados / (esc.getCantMuelles() * TIEMPO_TOTAL) * 100;
+        res.utilMecanicos[i] = minutosMecanicosOcupados / (esc.getCantMecanicos() * TIEMPO_TOTAL) * 100;
         res.stockouts[i] = (double) lotesBackorder / lotesLlegados * 100;
-        res.enTaller[i] = areaCamionesEnTaller / TIEMPO_TOTAL;
+        res.enTaller[i] = minutosCamionesEnTaller / TIEMPO_TOTAL;
         res.operativos[i] = CANT_CAMION - res.enTaller[i];
     }
 
@@ -170,8 +170,8 @@ public class App
     {
         double dt = hasta - ultimoTiempo;
 
-        areaMuellesOcupados += (esc.getCantMuelles() - muellesLibres) * dt;
-        areaMecanicosOcupados += taller.getMecanicosOcupados() * dt;
+        minutosMuellesOcupados += (esc.getCantMuelles() - muellesLibres) * dt;
+        minutosMecanicosOcupados += taller.getMecanicosOcupados() * dt;
 
         int camionesEnTaller = 0;
         for (Camion camion : camiones) 
@@ -181,7 +181,7 @@ public class App
                 camionesEnTaller++;
             }
         }
-        areaCamionesEnTaller += camionesEnTaller * dt;
+        minutosCamionesEnTaller += camionesEnTaller * dt;
         ultimoTiempo = hasta;
     }
 
